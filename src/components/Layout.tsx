@@ -19,7 +19,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useERP } from '../context/ERPContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import type { PageId } from '../types/erp';
@@ -59,6 +59,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const currentNav = NAV_ITEMS.find((n) => n.id === activePage) || NAV_ITEMS[0];
 
+  // Lock background dashboard scrolling & allow Escape key close when mobile drawer is open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
   const handleInstallClick = async () => {
     const result = await promptInstall();
     if (result === 'accepted') {
@@ -76,14 +91,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-shell">
-      {/* Mobile overlay */}
+      {/* Mobile overlay — sits strictly behind sidebar (z-index 45 < 50) */}
       <div
         className={`mobile-drawer-overlay ${mobileOpen ? 'open' : ''}`}
+        aria-hidden="true"
         onClick={() => setMobileOpen(false)}
       />
 
       {/* Sidebar */}
-      <aside className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
+      <aside
+        className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}
+        aria-label="મુખ્ય સાઇડબાર મેનુ"
+      >
         <div className="sidebar-brand">
           <img
             src="./icons/icon-192.png"
@@ -96,6 +115,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <div className="sidebar-title">{settings.businessName}</div>
               <div className="sidebar-sub">Khodiyar Mandap ERP</div>
             </div>
+          )}
+          {mobileOpen && (
+            <button
+              type="button"
+              className="sidebar-close-btn"
+              onClick={() => setMobileOpen(false)}
+              aria-label="મેનુ બંધ કરો"
+            >
+              <X size={18} />
+            </button>
           )}
         </div>
 

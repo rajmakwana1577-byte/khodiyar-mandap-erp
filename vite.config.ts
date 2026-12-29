@@ -42,7 +42,7 @@ function injectPrecachePlugin(): Plugin {
       walk(outDir);
 
       const cacheList = Array.from(new Set(['./', ...collected])).sort();
-      const buildVersion = `khodiyar-mandap-erp-${Date.now().toString(36)}`;
+      const buildVersion = `khodiyar-mandap-erp-v2-${Date.now().toString(36)}`;
       const updated = swSource
         .replace(/__CACHE_VERSION__/g, buildVersion)
         .replace('/*__PRECACHE_MANIFEST__*/[]', JSON.stringify(cacheList, null, 2));
